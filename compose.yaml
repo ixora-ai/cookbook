@@ -1,0 +1,68 @@
+# Demo databases for the Ixora cookbook: Postgres "shop" and MySQL "support",
+# seeded on first start from seed/. They join the network of your Ixora
+# instance, so the instance reaches them as cookbook-pg:5432 and
+# cookbook-mysql:3306. See README.md.
+#
+#   docker compose up -d
+#
+# The release compose file of Ixora names its network ixora_default. Set
+# IXORA_NETWORK if yours has another name (docker network ls).
+#
+# The passwords are throwaway demo values for local containers. Override any
+# of them in your shell or in a .env file next to this one.
+name: ixora-cookbook
+
+services:
+  # Postgres "shop": owner login shop, read-only logins shop_ro and shop_member.
+  cookbook-pg:
+    image: postgres:17
+    container_name: cookbook-pg
+    command: ["postgres", "-c", "shared_preload_libraries=pg_stat_statements"]
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${PG_ADMIN_PASSWORD:-pg-admin-pass}
+      POSTGRES_DB: shop
+      SHOP_PASSWORD: ${SHOP_PASSWORD:-shop-owner-pass}
+      SHOP_RO_PASSWORD: ${SHOP_RO_PASSWORD:-shop-ro-pass}
+      SHOP_MEMBER_PASSWORD: ${SHOP_MEMBER_PASSWORD:-shop-member-pass}
+    volumes:
+      - cookbook-pg:/var/lib/postgresql/data
+      - ./seed/postgres:/docker-entrypoint-initdb.d:ro,z
+    healthcheck:
+      # seed.complete is created by the last init file, so this passes only
+      # after the seed.
+      test: ["CMD-SHELL", "psql -h 127.0.0.1 -U postgres -d shop -tAc 'SELECT 1 FROM seed.complete' | grep -q 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+    networks: [ixora]
+
+  # MySQL "support": read-only logins support_ro and support_member.
+  cookbook-mysql:
+    image: mysql:8.4
+    container_name: cookbook-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-mysql-root-pass}
+      MYSQL_DATABASE: support
+      SUPPORT_RO_PASSWORD: ${SUPPORT_RO_PASSWORD:-support-ro-pass}
+      SUPPORT_MEMBER_PASSWORD: ${SUPPORT_MEMBER_PASSWORD:-support-member-pass}
+    volumes:
+      - cookbook-mysql:/var/lib/mysql
+      - ./seed/mysql:/docker-entrypoint-initdb.d:ro,z
+    healthcheck:
+      test: ["CMD-SHELL", "mysql -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" -N -e 'SELECT 1 FROM seed.complete' | grep -q 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+      start_period: 60s
+    networks: [ixora]
+
+networks:
+  ixora:
+    name: ${IXORA_NETWORK:-ixora_default}
+    external: true
+
+volumes:
+  cookbook-pg:
+  cookbook-mysql:
