@@ -18,9 +18,31 @@ IBM i examples are in their own repository, [ixora-ai/ibmi-examples](https://git
 
 `shop-overview` and `shop-team` answer the same kind of question in two ways. `shop-overview` is one agent that calls the tools of both databases itself, while in `shop-team` a leader hands each question to the agent that owns the database.
 
+## Set up Ixora
+
+Skip this section if you already have an Ixora instance and the `ixora` CLI signed in to it.
+
+Paste this prompt into a coding agent. It installs the CLI and starts an instance on your machine with Docker or Podman.
+
+```text
+Set up Ixora on this machine. Download
+https://github.com/ixora-ai/ixora/releases/latest/download/setup.md
+with curl, read the whole file, and follow it exactly.
+```
+
+Then configure a model provider, such as Anthropic:
+
+```bash
+ixora models providers add anthropic
+```
+
+The [models guide](https://ixora-docs.mintlify.app/guides/setup/models) lists the other providers.
+
+To install Ixora by hand, follow the [installation guide](https://ixora-docs.mintlify.app/home/installation). To run it somewhere other than your own machine, see [Deploy Ixora](https://ixora-docs.mintlify.app/guides/deploy/overview).
+
 ## Before you begin
 
-You need a running Ixora instance, the `ixora` CLI signed in to it, and a model provider. The [Quickstart](https://ixora-docs.mintlify.app/home/quickstart) sets these up. Clone this repository and run every command below from its root:
+Clone this repository and run every command below from its root:
 
 ```bash
 git clone https://github.com/ixora-ai/cookbook.git
