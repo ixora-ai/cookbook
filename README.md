@@ -1,6 +1,6 @@
 # Ixora cookbook
 
-This repository holds example agents and teams for [Ixora](https://github.com/ixora-ai/ixora), an agent runtime for databases. Each folder is one complete manifest: an `agent.yaml` or a `team.yaml`, and the files it names, such as `instructions.md` and tool files. You apply a folder to an Ixora instance with the `ixora` CLI.
+This repository holds example agents and teams for [Ixora](https://github.com/ixora-ai/ixora), an agent runtime for databases. Each folder is one complete manifest: an `agent.md` or a `team.md`, whose YAML front matter holds the settings, database sources and SQL tools, and whose body is the instructions. You apply a folder to an Ixora instance with the `ixora` CLI.
 
 The manifests use the `ixora/v3` format, which is not in a released version of Ixora yet.
 
@@ -11,7 +11,7 @@ IBM i examples are in their own repository, [ixora-ai/ibmi-examples](https://git
 | Folder | Database | What it shows |
 |---|---|---|
 | [postgres/postgres-sales](postgres/postgres-sales) | Postgres `shop` | SQL tools of its own, prebuilt Toolbox toolsets, and a write tool on a second source that pauses for approval |
-| [mysql/mysql-support](mysql/mysql-support) | MySQL `support` | An inline source, whose connection settings sit in the manifest, and tools kept in a separate tool file |
+| [mysql/mysql-support](mysql/mysql-support) | MySQL `support` | An inline source, whose connection settings sit in the manifest, and six SQL tools of its own |
 | [sqlite/sqlite-inventory](sqlite/sqlite-inventory) | SQLite file `inventory.db` | A SQLite source with the prebuilt `execute_sql` left off |
 | [multi-database/shop-overview](multi-database/shop-overview) | Postgres `shop` and MySQL `support` | One agent with sources of two types, whose answers combine both databases |
 | [teams/shop-team](teams/shop-team) | Through its members | A team whose leader delegates to `postgres-sales` and `mysql-support` |
@@ -134,11 +134,11 @@ Each example runs on any Postgres or MySQL server that holds the demo data. Run 
 ixora agents apply postgres/postgres-sales --connection shop=<your-connection>
 ```
 
-For an inline source, change `host`, `port` and `user` in the agent's `agent.yaml` before you apply it.
+For an inline source, change `host`, `port` and `user` in the agent's `agent.md` before you apply it.
 
 ## Learn more
 
-- [The agent manifest](https://ixora-docs.mintlify.app/guides/manifests/agent) explains each section of `agent.yaml`.
+- [The agent manifest](https://ixora-docs.mintlify.app/guides/manifests/agent) explains each section of `agent.md`.
 - [Connect an agent to a database](https://ixora-docs.mintlify.app/guides/build/connect-database) covers connections, access and inline sources.
 - [Write SQL tools](https://ixora-docs.mintlify.app/guides/build/write-tools) covers the `tools` section.
 
